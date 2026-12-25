@@ -7,9 +7,12 @@ spec:
   template:
     metadata: {labels: {app: web}}
     spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, seccompProfile: {type: RuntimeDefault}}
       containers:
       - name: web
         image: python:3.13-alpine
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
         command: ["python", "/app/app.py"]
         env:
         - {name: ADMIN_KEY, valueFrom: {secretKeyRef: {name: admin, key: key}}}
