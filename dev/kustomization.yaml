@@ -13,7 +13,7 @@ patches:
           - name: web
             env:
             - {name: APP_ENV, value: dev}
-            - {name: VERSION, value: v1}
+            - {name: VERSION, value: v2}
 - patch: |
     apiVersion: v1
     kind: Service
