@@ -1,0 +1,22 @@
+namespace: staging
+resources: [../base]
+replicas: [{name: web, count: 1}]
+patches:
+- patch: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: web}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: web
+            env:
+            - {name: APP_ENV, value: staging}
+            - {name: VERSION, value: v1}
+- patch: |
+    apiVersion: v1
+    kind: Service
+    metadata: {name: web}
+    spec:
+      ports: [{port: 80, nodePort: 30082}]

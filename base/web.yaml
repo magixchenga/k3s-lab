@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  selector: {matchLabels: {app: web}}
+  strategy: {rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+      - name: web
+        image: python:3.13-alpine
+        command: ["python", "/app/app.py"]
+        env:
+        - {name: ADMIN_KEY, valueFrom: {secretKeyRef: {name: admin, key: key}}}
+        readinessProbe: {httpGet: {path: /ready, port: 5678}, periodSeconds: 3}
+        livenessProbe: {httpGet: {path: /healthz, port: 5678}, periodSeconds: 10}
+        resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {memory: 64Mi}}
+        volumeMounts:
+        - {name: app, mountPath: /app}
+        - {name: flags, mountPath: /flags}
+      volumes:
+      - {name: app, configMap: {name: app}}
+      - {name: flags, configMap: {name: flags}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports: [{port: 80, targetPort: 5678}]

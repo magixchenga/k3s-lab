@@ -1,0 +1,3 @@
+resources: [web.yaml]
+configMapGenerator:
+- {name: app, files: [app.py]}
